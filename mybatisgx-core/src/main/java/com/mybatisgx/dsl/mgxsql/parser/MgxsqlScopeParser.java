@@ -58,7 +58,10 @@ class MgxsqlScopeParser {
                 flushText(target, text);
                 return;
             }
-            if (mode == CloseMode.CLOSE_ON_WHERE && MgxsqlSyntaxHelper.isKeywordAt(ctx, "where")) {
+            if (mode == CloseMode.CLOSE_ON_WHERE
+                    && MgxsqlSyntaxHelper.isKeywordAt(ctx, "where")
+                    && MgxsqlSyntaxHelper.isWordBoundaryBefore(ctx)
+                    && MgxsqlSyntaxHelper.isWordBoundaryAfter(ctx, "where".length())) {
                 flushText(target, text);
                 return;
             }
@@ -160,12 +163,18 @@ class MgxsqlScopeParser {
                 continue;
             }
 
-            if (mode == CloseMode.END_ONLY && MgxsqlSyntaxHelper.isKeywordAt(ctx, "where")) {
+            if (mode == CloseMode.END_ONLY
+                    && MgxsqlSyntaxHelper.isKeywordAt(ctx, "where")
+                    && MgxsqlSyntaxHelper.isWordBoundaryBefore(ctx)
+                    && MgxsqlSyntaxHelper.isWordBoundaryAfter(ctx, "where".length())) {
                 flushText(target, text);
                 parseWhereScope(target);
                 continue;
             }
-            if (mode == CloseMode.END_ONLY && MgxsqlSyntaxHelper.isKeywordAt(ctx, "set")) {
+            if (mode == CloseMode.END_ONLY
+                    && MgxsqlSyntaxHelper.isKeywordAt(ctx, "set")
+                    && MgxsqlSyntaxHelper.isWordBoundaryBefore(ctx)
+                    && MgxsqlSyntaxHelper.isWordBoundaryAfter(ctx, "set".length())) {
                 flushText(target, text);
                 parseSetScope(target);
                 continue;

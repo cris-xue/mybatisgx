@@ -41,6 +41,19 @@ const config: Config = {
       {
         docs: {
           sidebarPath: './sidebars.ts',
+          // 更新日志只从顶部导航进入，不进文档侧边栏
+          async sidebarItemsGenerator({defaultSidebarItemsGenerator, ...args}) {
+            const items = await defaultSidebarItemsGenerator(args);
+            return items.filter(
+              (item) =>
+                !(
+                  item.type === 'category' &&
+                  item.items.some(
+                    (child) => child.type === 'doc' && child.id.startsWith('changelog/'),
+                  )
+                ),
+            );
+          },
           // Please change this to your repo.
           // Remove this to remove the "edit this page" links.
           editUrl:
@@ -88,6 +101,19 @@ const config: Config = {
           label: '文档',
         },
         {to: '/blog', label: '博客', position: 'left'},
+        {
+          type: 'dropdown',
+          label: '更新日志',
+          position: 'right',
+          items: [
+            {type: 'doc', docId: 'changelog/mybatisgx', label: 'MyBatisGX'},
+            {
+              type: 'doc',
+              docId: 'changelog/mybatisgx-spring-boot',
+              label: 'Spring Boot Starter',
+            },
+          ],
+        },
         {
           href: 'https://github.com/cris-xue/mybatisgx',
           label: 'GitHub',

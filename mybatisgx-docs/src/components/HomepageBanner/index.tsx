@@ -1,10 +1,11 @@
 import type {ReactNode} from 'react';
+import versions from '../../data/versions.json';
 import Link from '@docusaurus/Link';
 import Heading from '@theme/Heading';
 import styles from './styles.module.css';
 
-// 发版时记得同步更新这里的版本号与 CHANGELOG 链接
-const LATEST_VERSION = '0.3.0';
+// 发版只需修改 src/data/versions.json
+const LATEST_VERSION = versions.core;
 const RELEASE_NOTES_URL = 'https://github.com/cris-xue/mybatisgx/blob/master/CHANGELOG.md';
 
 const databases = [

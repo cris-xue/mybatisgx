@@ -1,6 +1,7 @@
 import {themes as prismThemes} from 'prism-react-renderer';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
+import remarkVersions from './plugins/remark-versions';
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
@@ -41,6 +42,8 @@ const config: Config = {
       {
         docs: {
           sidebarPath: './sidebars.ts',
+          // 把 %%CORE_VERSION%% / %%STARTER_VERSION%% 替换为 src/data/versions.json 里的值
+          remarkPlugins: [remarkVersions],
           // 更新日志只从顶部导航进入，不进文档侧边栏
           async sidebarItemsGenerator({defaultSidebarItemsGenerator, ...args}) {
             const items = await defaultSidebarItemsGenerator(args);

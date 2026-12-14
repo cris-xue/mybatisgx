@@ -13,7 +13,7 @@ sidebar_position: 4
 | sb2 | `mybatisgx-spring-boot2-mp-compat-starter` | **3.5.6** | **2.7.x**（示例 2.7.18） | 8 | reactor 基线 **3.5.19** |
 | sb3 | `mybatisgx-spring-boot3-mp-compat-starter` | **3.5.17** | **3.1.x**（示例 3.1.5） | 17 | reactor 基线 **3.5.19** |
 
-> 当前版本 `0.4.0`。发布后请以 Maven Central 的实际坐标为准。
+> 当前版本 `%%STARTER_VERSION%%`。发布后请以 Maven Central 的实际坐标为准。
 
 ### sb3 线要点
 

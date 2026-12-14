@@ -21,7 +21,7 @@ sidebar_position: 2
 <dependency>
     <groupId>com.mybatisgx</groupId>
     <artifactId>mybatisgx-spring-boot2-starter</artifactId>
-    <version>0.4.0</version>
+    <version>%%STARTER_VERSION%%</version>
 </dependency>
 ```
 
@@ -30,7 +30,7 @@ sidebar_position: 2
 <dependency>
     <groupId>com.mybatisgx</groupId>
     <artifactId>mybatisgx-spring-boot3-starter</artifactId>
-    <version>0.4.0</version>
+    <version>%%STARTER_VERSION%%</version>
 </dependency>
 ```
 
@@ -39,7 +39,7 @@ sidebar_position: 2
 <dependency>
     <groupId>com.mybatisgx</groupId>
     <artifactId>mybatisgx-spring-boot4-starter</artifactId>
-    <version>0.4.0</version>
+    <version>%%STARTER_VERSION%%</version>
 </dependency>
 ```
 
@@ -168,7 +168,7 @@ public class UserService {
 <dependency>
     <groupId>com.mybatisgx</groupId>
     <artifactId>mybatisgx-spring-boot3-mp-compat-starter</artifactId>
-    <version>0.4.0</version>
+    <version>%%STARTER_VERSION%%</version>
 </dependency>
 ```
 

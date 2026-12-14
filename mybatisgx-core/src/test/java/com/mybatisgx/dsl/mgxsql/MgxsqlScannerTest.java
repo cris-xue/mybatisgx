@@ -1544,4 +1544,41 @@ public class MgxsqlScannerTest {
         String output = this.scanner.process(input);
         Assert.assertTrue("条件体内字符串 < & 应转义: " + output, output.contains("name = 'a &lt; b &amp; c'"));
     }
+
+    // ==================== v7 新增：where/set 关键字词边界（标识符含 set/where 子串不误判） ====================
+
+    @Test
+    public void test167_identifierContainingSetNotMisjudged() {
+        // 列名 asset_liability_ratio 内含 "set" 子串，不应误判为 SET 域（用户线上 bug 场景）
+        String input = "select a.asset_liability_ratio AS a_1, a.total_assets AS a_2 from t_fundamental AS a"
+                + " where a.security_code = :code";
+        String output = this.scanner.process(input);
+        Assert.assertFalse("asset_liability_ratio 不应误触发 <set> 标签，输出: " + output, output.contains("<set>"));
+        Assert.assertTrue("列名 asset_liability_ratio 应完整保留", output.contains("a.asset_liability_ratio AS a_1"));
+        Assert.assertTrue("列名 total_assets 应完整保留", output.contains("a.total_assets AS a_2"));
+        Assert.assertTrue("真实 where 应翻译为 <where>", output.contains("<where>"));
+    }
+
+    @Test
+    public void test168_identifierContainingWhereNotMisjudged() {
+        // 标识符 elsewhere_id 内含 "where" 子串，不应误判为 WHERE 域
+        String input = "select t.elsewhere_id from t_user t where t.id = :id";
+        String output = this.scanner.process(input);
+        Assert.assertTrue("列名 elsewhere_id 应完整保留", output.contains("t.elsewhere_id"));
+        Assert.assertTrue("真实 where 应翻译为 <where>", output.contains("<where>"));
+        Assert.assertFalse("不应提前误开 <where> 导致列名截断",
+                output.contains("t.else") && !output.contains("t.elsewhere_id"));
+    }
+
+    @Test
+    public void test169_setDomainIdentifierContainingWhereNotEarlyClose() {
+        // SET 域内标识符 wherever_flag 含 "where" 子串，不应提前关闭 <set>（CLOSE_ON_WHERE 分支）
+        String input = "update t_user set wherever_flag = :v where id = :id";
+        String output = this.scanner.process(input);
+        Assert.assertTrue("应包含 <set>", output.contains("<set>"));
+        Assert.assertTrue("应包含 </set>", output.contains("</set>"));
+        Assert.assertTrue("wherever_flag 应完整保留在 <set> 内，输出: " + output,
+                output.contains("wherever_flag = #{v}"));
+        Assert.assertTrue("真实 where 应翻译为 <where>", output.contains("<where>"));
+    }
 }

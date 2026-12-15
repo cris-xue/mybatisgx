@@ -20,6 +20,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 public class MybatisgxBatchExecutor implements Executor {
 
@@ -44,8 +45,15 @@ public class MybatisgxBatchExecutor implements Executor {
             List<?> batchDataList = (batchDataCollection instanceof List) ? (List<?>) batchDataCollection : new ArrayList<>(batchDataCollection);
             for (int i = 0; i < batchDataList.size(); i++) {
                 Object batchData = batchDataList.get(i);
-                mapperMethodParamMap.put(batchItemName, batchData);
-                this.delegate.update(ms, mapperMethodParamMap);
+                // 每次传入只含当前项的参数 Map，避免参数处理器遍历到原始批量集合
+                MapperMethod.ParamMap<Object> batchItemParamMap = new MapperMethod.ParamMap<>();
+                for (Map.Entry<String, Object> entry : mapperMethodParamMap.entrySet()) {
+                    if (!batchItemName.equals(entry.getKey()) && entry.getValue() != batchDataCollection) {
+                        batchItemParamMap.put(entry.getKey(), entry.getValue());
+                    }
+                }
+                batchItemParamMap.put(batchItemName, batchData);
+                this.delegate.update(ms, batchItemParamMap);
                 if ((i + 1) % batchSize == 0 || (i + 1) == batchDataList.size()) {
                     this.flushStatements();
                     this.clearLocalCache();

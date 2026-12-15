@@ -16,7 +16,7 @@ import org.apache.ibatis.executor.resultset.ResultSetHandler;
 import org.apache.ibatis.mapping.BoundSql;
 import org.apache.ibatis.mapping.Environment;
 import org.apache.ibatis.mapping.MappedStatement;
-import org.apache.ibatis.parsing.XNode;
+import org.apache.ibatis.scripting.defaults.DefaultParameterHandler;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.ResultHandler;
 import org.apache.ibatis.session.RowBounds;
@@ -66,15 +66,26 @@ public class MybatisgxPlusConfiguration extends MybatisConfiguration implements 
 
     @Override
     public ParameterHandler newParameterHandler(MappedStatement mappedStatement, Object parameterObject, BoundSql boundSql) {
-        this.mybatisgxValueProcessor.process(mappedStatement, parameterObject, boundSql);
+        // 按 MethodInfo 有无分流：有则走 MyBatisGX，无则走 MP/MyBatis 原生能力
+        if (this.getMethodInfo(mappedStatement) != null) {
+            this.mybatisgxValueProcessor.process(mappedStatement, parameterObject, boundSql);
+            // MyBatisGX 生成的语句默认驱动会随 MP 的 MybatisConfiguration 变为 MybatisXMLLanguageDriver，
+            // 其 createParameterHandler 会创建 MybatisParameterHandler，构造时展开参数中的集合（批量列表）造成 O(N^2) 处理；
+            // MyBatisGX 语句改用 MyBatis 原生 DefaultParameterHandler。
+            ParameterHandler parameterHandler = new DefaultParameterHandler(mappedStatement, parameterObject, boundSql);
+            return (ParameterHandler) interceptorChain.pluginAll(parameterHandler);
+        }
         return super.newParameterHandler(mappedStatement, parameterObject, boundSql);
     }
 
     @Override
     public ResultSetHandler newResultSetHandler(Executor executor, MappedStatement mappedStatement, RowBounds rowBounds, ParameterHandler parameterHandler, ResultHandler resultHandler, BoundSql boundSql) {
-        ResultSetHandler resultSetHandler = new MybatisgxResultSetHandler(executor, mappedStatement, parameterHandler, resultHandler, boundSql, rowBounds);
-        resultSetHandler = (ResultSetHandler) interceptorChain.pluginAll(resultSetHandler);
-        return resultSetHandler;
+        // 按 MethodInfo 有无分流：MP 语句保留 MyBatis 原生 ResultSetHandler，避免 MyBatisGX 补丁逻辑与额外开销
+        if (this.getMethodInfo(mappedStatement) != null) {
+            ResultSetHandler resultSetHandler = new MybatisgxResultSetHandler(executor, mappedStatement, parameterHandler, resultHandler, boundSql, rowBounds);
+            return (ResultSetHandler) interceptorChain.pluginAll(resultSetHandler);
+        }
+        return super.newResultSetHandler(executor, mappedStatement, rowBounds, parameterHandler, resultHandler, boundSql);
     }
 
     @Override

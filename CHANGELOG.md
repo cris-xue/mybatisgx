@@ -1,3 +1,11 @@
+# 0.4.2/0.4.2-sb4（2026-12-15）
+
+## 🚀 性能优化
+
+- 优化 MyBatis-Plus 共存场景下批量插入性能：MyBatisGX 语句改用 MyBatis 原生参数处理器，避免 MyBatis-Plus 参数处理器逐行展开批量集合造成的 O(N²) 开销
+- 批量执行器逐行传递仅含当前项的参数 Map，不再携带原始批量集合参数
+- 兼容配置按 MethodInfo 分流 ResultSetHandler，MyBatis-Plus 语句保留原生 ResultSetHandler，减少无谓开销与行为侵入
+
 # 0.4.1/0.4.1-sb4（2026-12-14）
 
 - 修复mgxsql在字段中出现asset这种字段的时候会误判为 SET 域，导致生成的sql报错
